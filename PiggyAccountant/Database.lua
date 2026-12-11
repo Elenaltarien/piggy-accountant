@@ -1,26 +1,99 @@
 local addonName, Piggy = ...
 
-Piggy.Utils = {}
+Piggy.Database = {}
 
-function Piggy.Utils.GetCharacterKey()
-    return UnitName("player") .. "-" .. GetRealmName()
+local defaults = {
+
+    version = 1,
+
+    meta = {
+        nextGoalID = 1
+    },
+
+    settings = {},
+
+    characters = {},
+
+    goals = {},
+
+    statistics = {},
+
+    history = {}
+}
+
+function Piggy.Database:Initialize()
+
+    PiggyAccountantDB = PiggyAccountantDB or {}
+
+    for key, value in pairs(defaults) do
+
+        if PiggyAccountantDB[key] == nil then
+            PiggyAccountantDB[key] = value
+        end
+    end
+
+    local characterKey =
+        Piggy.Utils.GetCharacterKey()
+
+    if not PiggyAccountantDB.characters[characterKey] then
+
+        PiggyAccountantDB.characters[characterKey] = {
+
+            name = UnitName("player"),
+
+            realm = GetRealmName(),
+
+            class = select(2, UnitClass("player")),
+
+            createdAt = time(),
+
+            lastSeen = time(),
+
+            reserveThreshold = 0,
+
+            autoSaveEnabled = true,
+
+            allocations = {},
+
+            sourceFilters = {},
+
+            statistics = {}
+        }
+    end
 end
 
-function Piggy.Utils.FormatMoney(copper)
-    copper = math.max(0, copper or 0)
+function Piggy.Database:GetDB()
 
-    local gold = math.floor(copper / 10000)
-    local silver = math.floor((copper % 10000) / 100)
-    local copperOnly = copper % 100
-
-    return string.format(
-        "%dg %ds %dc",
-        gold,
-        silver,
-        copperOnly
-    )
+    return PiggyAccountantDB
 end
 
-function Piggy.Utils.TimeStamp()
-    return time()
+function Piggy.Database:GetNextGoalID()
+
+    local id =
+        PiggyAccountantDB.meta.nextGoalID
+
+    PiggyAccountantDB.meta.nextGoalID =
+        PiggyAccountantDB.meta.nextGoalID + 1
+
+    return id
+end
+
+function Piggy.Database:SaveGoal(goal)
+
+    PiggyAccountantDB.goals[goal.id] = goal
+end
+
+function Piggy.Database:GetGoal(goalID)
+
+    return PiggyAccountantDB.goals[goalID]
+end
+
+function Piggy.Database:DeleteGoal(goalID)
+
+    PiggyAccountantDB.goals[goalID] = nil
+end
+
+function Piggy.Database:GetGoals()
+
+    return PiggyAccountantDB.goals
 end
