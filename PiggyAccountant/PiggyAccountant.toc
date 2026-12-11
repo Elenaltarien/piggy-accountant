@@ -1,0 +1,31 @@
+## Interface: 16001
+## Title: Piggy Accountant
+## Notes: Goal-based gold budgeting and savings management.
+## Author: Rachel Fisher & Copilot
+## Version: 0.0.1
+
+## SavedVariables: PiggyAccountantDB
+
+Core.lua
+Constants.lua
+Utilities.lua
+
+Database.lua
+GoalManager.lua
+AllocationEngine.lua
+FundingEngine.lua
+TransferEngine.lua
+Statistics.lua
+EventRouter.lua
+PigComments.lua
+Debug.lua
+
+UI/Tracker.lua
+UI/MainWindow.lua
+UI/OverviewTab.lua
+UI/GoalsTab.lua
+UI/CharactersTab.lua
+UI/SettingsTab.lua
+UI/StatisticsTab.lua
+UI/GoalDialogs.lua
+UI/Tooltip.lua
