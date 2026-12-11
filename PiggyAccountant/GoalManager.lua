@@ -4,32 +4,29 @@ Piggy.GoalManager = {}
 
 local Constants = Piggy.Constants
 
-function Piggy.GoalManager:CreateGoal(
-    goalType,
-    name,
-    targetGold
-)
+function Piggy.GoalManager:CreateGoal(data)
 
-    local id =
+    local goalID =
         Piggy.Database:GetNextGoalID()
 
     local goal = {
 
-        id = id,
+        id = goalID,
 
-        name = name,
+        name = data.name,
 
-        type = goalType,
+        type = data.type,
 
-        owner = Piggy.Utils.GetCharacterKey(),
+        owner = data.owner,
 
-        target = targetGold * 10000,
+        target = data.target,
 
         allocated = 0,
 
-        priority = 1,
+        priority = data.priority or 1,
 
-        status = Constants.GOAL_STATUS.IN_PROGRESS,
+        status =
+            Constants.GOAL_STATUS.IN_PROGRESS,
 
         claimBehavior =
             Constants.CLAIM_BEHAVIOR.ARCHIVE,
@@ -60,12 +57,12 @@ function Piggy.GoalManager:GetGoal(goalID)
     return Piggy.Database:GetGoal(goalID)
 end
 
-function Piggy.GoalManager:DeleteGoal(goalID)
-
-    Piggy.Database:DeleteGoal(goalID)
-end
-
 function Piggy.GoalManager:GetGoals()
 
     return Piggy.Database:GetGoals()
+end
+
+function Piggy.GoalManager:DeleteGoal(goalID)
+
+    Piggy.Database:DeleteGoal(goalID)
 end
