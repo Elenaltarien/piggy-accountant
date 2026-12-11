@@ -37,13 +37,6 @@ local function ListGoals()
                 Piggy.Utils.FormatMoney(goal.target)
             )
         )
-
-        Print(
-            string.format(
-                "Status: %s",
-                goal.status
-            )
-        )
     end
 
     if not found then
@@ -78,6 +71,110 @@ local function CreateGoal(goalName)
     )
 end
 
+local function ShowDebug()
+
+    local db =
+        Piggy.Database:GetDB()
+
+    local characterKey =
+        Piggy.Utils.GetCharacterKey()
+
+    local goalCount = 0
+
+    for _ in pairs(db.goals) do
+        goalCount = goalCount + 1
+    end
+
+    Print("=== Debug Information ===")
+
+    Print(
+        "Character: " ..
+        characterKey
+    )
+
+    Print(
+        "Current Gold: " ..
+        Piggy.Utils.FormatMoney(
+            GetMoney()
+        )
+    )
+
+    Print(
+        "Goals: " ..
+        goalCount
+    )
+
+    Print(
+        "Next Goal ID: " ..
+        db.meta.nextGoalID
+    )
+
+    Print(
+        "DB Version: " ..
+        db.version
+    )
+end
+
+local function DumpGoals()
+
+    local goals =
+        Piggy.GoalManager:GetGoals()
+
+    local found = false
+
+    Print("=== Goal Dump ===")
+
+    for goalID, goal in pairs(goals) do
+
+        found = true
+
+        Print(
+            "-------------"
+        )
+
+        Print(
+            string.format(
+                "[%d] %s",
+                goalID,
+                goal.name
+            )
+        )
+
+        Print(
+            "Type: " ..
+            goal.type
+        )
+
+        Print(
+            "Owner: " ..
+            goal.owner
+        )
+
+        Print(
+            "Target: " ..
+            Piggy.Utils.FormatMoney(
+                goal.target
+            )
+        )
+
+        Print(
+            "Allocated: " ..
+            Piggy.Utils.FormatMoney(
+                goal.allocated
+            )
+        )
+
+        Print(
+            "Status: " ..
+            goal.status
+        )
+    end
+
+    if not found then
+        Print("No goals found.")
+    end
+end
+
 SlashCmdList["PIGGY"] = function(message)
 
     local command, rest =
@@ -89,11 +186,14 @@ SlashCmdList["PIGGY"] = function(message)
         Print("/piggy create Goal Name")
         Print("/piggy list")
         Print("/piggy delete ID")
+        Print("/piggy debug")
+        Print("/piggy dump")
 
         return
     end
 
-    command = command:lower()
+    command =
+        command:lower()
 
     if command == "create" then
 
@@ -112,6 +212,14 @@ SlashCmdList["PIGGY"] = function(message)
 
         ListGoals()
 
+    elseif command == "debug" then
+
+        ShowDebug()
+
+    elseif command == "dump" then
+
+        DumpGoals()
+
     elseif command == "delete" then
 
         local goalID =
@@ -126,7 +234,9 @@ SlashCmdList["PIGGY"] = function(message)
             return
         end
 
-        Piggy.GoalManager:DeleteGoal(goalID)
+        Piggy.GoalManager:DeleteGoal(
+            goalID
+        )
 
         Print(
             "Deleted goal " ..

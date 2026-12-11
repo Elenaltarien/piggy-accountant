@@ -3,7 +3,21 @@ local addonName, Piggy = ...
 Piggy.Utils = {}
 
 function Piggy.Utils.GetCharacterKey()
-    return UnitName("player") .. "-" .. GetRealmName()
+
+    local fullName =
+        GetUnitName("player", true)
+
+    if fullName and fullName ~= "" then
+        return fullName
+    end
+
+    return UnitName("player")
+end
+
+function Piggy.Utils.GetDisplayName()
+
+    return GetUnitName("player", true)
+        or UnitName("player")
 end
 
 function Piggy.Utils.FormatMoney(copper)
