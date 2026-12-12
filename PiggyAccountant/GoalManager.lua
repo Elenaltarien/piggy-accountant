@@ -5,6 +5,23 @@ Piggy.GoalManager = {}
 local Constants = Piggy.Constants
 
 function Piggy.GoalManager:CreateGoal(data)
+    if not data then
+        return nil, "Goal data required."
+    end
+
+    if not data.name or data.name == "" then
+        return nil, "Goal name required."
+    end
+
+    if not data.target or data.target <= 0 then
+        return nil, "Goal target must be greater than zero."
+    end
+
+    if data.type ~= Piggy.Constants.GOAL_TYPE.CHARACTER and
+        data.type ~= Piggy.Constants.GOAL_TYPE.SHARED then
+
+        return nil, "Invalid goal type."
+    end
 
     local goalID =
         Piggy.Database:GetNextGoalID()
@@ -49,7 +66,7 @@ function Piggy.GoalManager:CreateGoal(data)
 
     Piggy.Database:SaveGoal(goal)
 
-    return goal
+    return goal, nil
 end
 
 function Piggy.GoalManager:GetGoal(goalID)

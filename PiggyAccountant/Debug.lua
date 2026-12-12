@@ -46,13 +46,49 @@ end
 
 local function CreateGoal(input)
 
-    local amountText, goalName =
-        input:match("^(%S+)%s+(.+)$")
+    local goalType,
+          amountText,
+          goalName =
+        input:match(
+            "^(%S+)%s+(%S+)%s+(.+)$"
+        )
 
-    if not amountText then
+    if not goalType then
 
         Print(
-            "Usage: /piggy create 3g Goal Name"
+            "Usage:"
+        )
+
+        Print(
+            "/piggy create character 3g Goal Name"
+        )
+
+        Print(
+            "/piggy create shared 100g Goal Name"
+        )
+
+        return
+    end
+
+    goalType =
+        goalType:lower()
+
+    local goalTypeConstant
+
+    if goalType == "character" then
+
+        goalTypeConstant =
+            Piggy.Constants.GOAL_TYPE.CHARACTER
+
+    elseif goalType == "shared" then
+
+        goalTypeConstant =
+            Piggy.Constants.GOAL_TYPE.SHARED
+
+    else
+
+        Print(
+            "Goal type must be character or shared."
         )
 
         return
@@ -72,11 +108,11 @@ local function CreateGoal(input)
         return
     end
 
-    local goal =
+    local goal, err =
         Piggy.GoalManager:CreateGoal({
 
             type =
-                Piggy.Constants.GOAL_TYPE.CHARACTER,
+                goalTypeConstant,
 
             owner =
                 Piggy.Utils.GetCharacterKey(),
@@ -88,24 +124,35 @@ local function CreateGoal(input)
                 target
         })
 
+    if err then
+
+        Print(err)
+
+        return
+    end
+
     Print(
         string.format(
-        "Created goal [%d]",
-        goal.id
+            "Created goal [%d]",
+            goal.id
         )
     )
 
     Print(
         goal.name
-    )   
+    )
+
+    Print(
+        "Type: " ..
+        goal.type
+    )
 
     Print(
         "Target: " ..
         Piggy.Utils.FormatMoney(
             goal.target
-        )   
-    )    
-    
+        )
+    )
 end
 
 local function ShowDebug()
@@ -212,6 +259,42 @@ local function DumpGoals()
     end
 end
 
+local function ClearGoals(confirm)
+
+    if confirm ~= "confirm" then
+
+        Print(
+            "Use:"
+        )
+
+        Print(
+            "/piggy clear confirm"
+        )
+
+        return
+    end
+
+    local goals =
+        Piggy.GoalManager:GetGoals()
+
+    local count = 0
+
+    for goalID in pairs(goals) do
+
+        Piggy.GoalManager:DeleteGoal(
+            goalID
+        )
+
+        count = count + 1
+    end
+
+    Print(
+        "Deleted " ..
+        count ..
+        " goals."
+    )
+end
+
 SlashCmdList["PIGGY"] = function(message)
 
     local command, rest =
@@ -256,6 +339,10 @@ SlashCmdList["PIGGY"] = function(message)
     elseif command == "dump" then
 
         DumpGoals()
+
+    elseif command == "clear" then
+
+        ClearGoals(rest)
 
     elseif command == "delete" then
 
