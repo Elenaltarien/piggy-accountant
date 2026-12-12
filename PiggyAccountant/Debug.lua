@@ -44,7 +44,33 @@ local function ListGoals()
     end
 end
 
-local function CreateGoal(goalName)
+local function CreateGoal(input)
+
+    local amountText, goalName =
+        input:match("^(%S+)%s+(.+)$")
+
+    if not amountText then
+
+        Print(
+            "Usage: /piggy create 3g Goal Name"
+        )
+
+        return
+    end
+
+    local target =
+        Piggy.Utils.ParseMoney(
+            amountText
+        )
+
+    if not target or target <= 0 then
+
+        Print(
+            "Invalid money amount."
+        )
+
+        return
+    end
 
     local goal =
         Piggy.GoalManager:CreateGoal({
@@ -59,16 +85,27 @@ local function CreateGoal(goalName)
                 goalName,
 
             target =
-                30000
+                target
         })
 
     Print(
         string.format(
-            "Created goal [%d] %s",
-            goal.id,
-            goal.name
+        "Created goal [%d]",
+        goal.id
         )
     )
+
+    Print(
+        goal.name
+    )   
+
+    Print(
+        "Target: " ..
+        Piggy.Utils.FormatMoney(
+            goal.target
+        )   
+    )    
+    
 end
 
 local function ShowDebug()

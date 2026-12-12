@@ -20,6 +20,27 @@ function Piggy.Utils.GetDisplayName()
         or UnitName("player")
 end
 
+function Piggy.Utils.ParseMoney(input)
+
+    if not input then
+        return nil
+    end
+
+    local gold =
+        tonumber(input:match("(%d+)g")) or 0
+
+    local silver =
+        tonumber(input:match("(%d+)s")) or 0
+
+    local copper =
+        tonumber(input:match("(%d+)c")) or 0
+
+    return
+        (gold * 10000) +
+        (silver * 100) +
+        copper
+end
+
 function Piggy.Utils.FormatMoney(copper)
     copper = math.max(0, copper or 0)
 
