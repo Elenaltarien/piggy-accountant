@@ -1,5 +1,13 @@
 # Event Flow Specification
 
+## Definitions
+
+Spendable Gold = Current Gold - Allocated Savings
+
+## Accounting Rules
+Goal allocations may never exceed available spendable gold through normal user workflows. Shortfalls are created only through subsequent spending, transfers, or wealth reductions, never through the allocation process itself.
+
+
 ## Core Pipeline
 
 ```text

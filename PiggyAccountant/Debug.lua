@@ -301,6 +301,9 @@ local function ShowFunding()
     local goals =
         Piggy.GoalManager:GetGoals()
 
+    local fundingData =
+        Piggy.FundingEngine:GetCharacterFunding()
+
     local found = false
 
     Print("=== Funding ===")
@@ -308,11 +311,6 @@ local function ShowFunding()
     for goalID, goal in pairs(goals) do
 
         found = true
-
-        local funding =
-            Piggy.FundingEngine:GetGoalFunding(
-                goal
-            )
 
         Print(
             string.format(
@@ -322,32 +320,44 @@ local function ShowFunding()
             )
         )
 
-        Print(
-            "Allocated: " ..
-            Piggy.Utils.FormatMoney(
-                funding.allocated
-            )
-        )
+        local funding =
+            fundingData[goal.id]
 
-        Print(
-            "Funded: " ..
-            Piggy.Utils.FormatMoney(
-                funding.funded
-            )
-        )
+        if not funding then
 
-        Print(
-            "Shortfall: " ..
-            Piggy.Utils.FormatMoney(
-                funding.shortfall
+            Print(
+                "Shared Goal (Funding Engine v2 not implemented)"
             )
-        )
 
-        Print(
-            "Coverage: " ..
-            funding.coverage ..
-            "%"
-        )
+        else
+
+            Print(
+                "Allocated: " ..
+                Piggy.Utils.FormatMoney(
+                    funding.allocated
+                )
+            )
+
+            Print(
+                "Funded: " ..
+                Piggy.Utils.FormatMoney(
+                    funding.funded
+                )
+            )
+
+            Print(
+                "Shortfall: " ..
+                Piggy.Utils.FormatMoney(
+                    funding.shortfall
+                )
+            )
+
+            Print(
+                "Coverage: " ..
+                funding.coverage ..
+                "%"
+            )
+        end
     end
 
     if not found then
