@@ -1,4 +1,5 @@
 local addonName, Piggy = ...
+print("Debug.lua loaded")
 
 SLASH_PIGGY1 = "/piggy"
 
@@ -295,6 +296,160 @@ local function ClearGoals(confirm)
     )
 end
 
+local function ShowFunding()
+
+    local goals =
+        Piggy.GoalManager:GetGoals()
+
+    local found = false
+
+    Print("=== Funding ===")
+
+    for goalID, goal in pairs(goals) do
+
+        found = true
+
+        local funding =
+            Piggy.FundingEngine:GetGoalFunding(
+                goal
+            )
+
+        Print(
+            string.format(
+                "[%d] %s",
+                goalID,
+                goal.name
+            )
+        )
+
+        Print(
+            "Allocated: " ..
+            Piggy.Utils.FormatMoney(
+                funding.allocated
+            )
+        )
+
+        Print(
+            "Funded: " ..
+            Piggy.Utils.FormatMoney(
+                funding.funded
+            )
+        )
+
+        Print(
+            "Shortfall: " ..
+            Piggy.Utils.FormatMoney(
+                funding.shortfall
+            )
+        )
+
+        Print(
+            "Coverage: " ..
+            funding.coverage ..
+            "%"
+        )
+    end
+
+    if not found then
+        Print("No goals found.")
+    end
+end
+
+local function AllocateGoal(goalID, amountText)
+
+    local goal =
+        Piggy.GoalManager:GetGoal(goalID)
+
+    if not goal then
+
+        Print("Goal not found.")
+
+        return
+    end
+
+    local amount =
+        Piggy.Utils.ParseMoney(
+            amountText
+        )
+
+    if not amount then
+
+        Print(
+            "Invalid money amount."
+        )
+
+        return
+    end
+
+    goal.allocated =
+        goal.allocated + amount
+
+    goal.modifiedAt =
+        time()
+
+    Piggy.Database:SaveGoal(goal)
+
+    Print(
+        "Allocated " ..
+        Piggy.Utils.FormatMoney(amount) ..
+        " to " ..
+        goal.name
+    )
+end
+
+local function ShowHelp()
+
+    Print("Commands:")
+
+    Print(
+        "/piggy create <character|shared> <amount> <goal name>"
+    )
+
+    Print(
+        "Example: /piggy create character 3g Level 40 Training"
+    )
+
+    Print(
+        "Example: /piggy create shared 100g Epic Mount"
+    )
+
+    Print(
+        "/piggy list"
+    )
+
+    Print(
+        "/piggy dump"
+    )
+
+    Print(
+        "/piggy debug"
+    )
+
+    Print(
+        "/piggy funding"
+    )
+
+    Print(
+        "/piggy allocate <goalID> <amount>"
+    )
+
+    Print(
+        "Example: /piggy allocate 1 3g50s"
+    )
+
+    Print(
+        "/piggy delete <goalID>"
+    )
+
+    Print(
+        "/piggy clear confirm"
+    )
+
+    Print(
+        "Deletes all goals (development command)"
+    )
+end
+
 SlashCmdList["PIGGY"] = function(message)
 
     local command, rest =
@@ -302,12 +457,7 @@ SlashCmdList["PIGGY"] = function(message)
 
     if not command then
 
-        Print("Commands:")
-        Print("/piggy create Goal Name")
-        Print("/piggy list")
-        Print("/piggy delete ID")
-        Print("/piggy debug")
-        Print("/piggy dump")
+        ShowHelp()
 
         return
     end
@@ -315,7 +465,11 @@ SlashCmdList["PIGGY"] = function(message)
     command =
         command:lower()
 
-    if command == "create" then
+    if command == "help" then
+
+        ShowHelp()
+
+     elseif command == "create" then
 
         if rest == "" then
 
@@ -339,6 +493,33 @@ SlashCmdList["PIGGY"] = function(message)
     elseif command == "dump" then
 
         DumpGoals()
+
+    elseif command == "funding" then
+
+        ShowFunding()
+
+    elseif command == "allocate" then
+
+        local idText,
+                amountText =
+            rest:match(
+                "^(%d+)%s+(%S+)$"
+            )
+
+        if not idText then
+
+            Print(
+                "Usage: /piggy allocate ID 3g"
+            )
+
+            return
+        end
+
+        AllocateGoal(
+            tonumber(idText),
+            amountText
+        )
+
 
     elseif command == "clear" then
 
