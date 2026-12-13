@@ -66,6 +66,8 @@ function Piggy.GoalManager:CreateGoal(data)
 
     Piggy.Database:SaveGoal(goal)
 
+    self:EvaluateGoalStatus(goal)
+
     return goal, nil
 end
 
@@ -82,4 +84,43 @@ end
 function Piggy.GoalManager:DeleteGoal(goalID)
 
     Piggy.Database:DeleteGoal(goalID)
+end
+
+function Piggy.GoalManager:EvaluateGoalStatus(goal)
+
+    if not goal then
+        return
+    end
+
+    local oldStatus =
+        goal.status
+
+    if goal.allocated >= goal.target then
+
+        goal.status =
+            Piggy.Constants.GOAL_STATUS.COMPLETE
+
+        if not goal.completedAt then
+
+            goal.completedAt =
+                time()
+        end
+
+    else
+
+        goal.status =
+            Piggy.Constants.GOAL_STATUS.IN_PROGRESS
+
+        goal.completedAt =
+            nil
+    end
+
+    if oldStatus ~= goal.status then
+
+        goal.modifiedAt =
+            time()
+    end
+
+    Piggy.Database:SaveGoal(goal)
+
 end

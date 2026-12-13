@@ -253,6 +253,18 @@ local function DumpGoals()
             "Status: " ..
             goal.status
         )
+
+        if goal.completedAt then
+
+            Print(
+                "Completed: " ..
+                date(
+                    "%Y-%m-%d %H:%M:%S",
+                    goal.completedAt
+                )
+            )
+        
+        end
     end
 
     if not found then
@@ -399,11 +411,75 @@ local function AllocateGoal(goalID, amountText)
 
     Piggy.Database:SaveGoal(goal)
 
+    Piggy.GoalManager:EvaluateGoalStatus(goal)
+
     Print(
         "Allocated " ..
         Piggy.Utils.FormatMoney(amount) ..
         " to " ..
         goal.name
+    )
+end
+
+local function WithdrawGoal(goalID, amountText)
+
+    local goal =
+        Piggy.GoalManager:GetGoal(goalID)
+
+    if not goal then
+
+        Print("Goal not found.")
+
+        return
+    end
+
+    local amount =
+        Piggy.Utils.ParseMoney(
+            amountText
+        )
+
+    if not amount or amount <= 0 then
+
+        Print(
+            "Invalid money amount."
+        )
+
+        return
+    end
+
+    if amount > goal.allocated then
+
+        Print(
+            "Amount exceeds allocation."
+        )
+
+        return
+    end
+
+    goal.allocated =
+        goal.allocated - amount
+
+    goal.modifiedAt =
+        time()
+
+    Piggy.Database:SaveGoal(goal)
+
+    Piggy.GoalManager:EvaluateGoalStatus(
+        goal
+    )
+
+    Print(
+        "Withdrew " ..
+        Piggy.Utils.FormatMoney(amount) ..
+        " from " ..
+        goal.name
+    )
+
+    Print(
+        "Remaining Allocation: " ..
+        Piggy.Utils.FormatMoney(
+            goal.allocated
+        )
     )
 end
 
@@ -445,6 +521,14 @@ local function ShowHelp()
 
     Print(
         "Example: /piggy allocate 1 3g50s"
+    )
+
+    Print(
+    "/piggy withdraw <goalID> <amount>"
+    )
+
+    Print(
+    "Example: /piggy withdraw 1 1g"
     )
 
     Print(
@@ -530,6 +614,27 @@ SlashCmdList["PIGGY"] = function(message)
             amountText
         )
 
+    elseif command == "withdraw" then
+
+        local idText,
+                amountText =
+            rest:match(
+                "^(%d+)%s+(%S+)$"
+            )
+
+        if not idText then
+
+            Print(
+                "Usage: /piggy withdraw <goalID> <amount>"
+            )
+
+            return
+        end
+
+        WithdrawGoal(
+            tonumber(idText),
+            amountText
+        )
 
     elseif command == "clear" then
 
